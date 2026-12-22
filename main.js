@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
-import { crearEscena, redimensionarEscena } from './js/escena.js';
+import { crearEscena, redimensionarEscena, precompilar, crearCalidad } from './js/escena.js';
 import { crearLuces } from './js/luces.js';
 import { cargarModelo, buscarNodo, centroDe } from './js/modelo.js';
 import { crearControles, ajustarDistanciaMaxima, distanciaParaEncuadrar, irA, colocar, distanciaActual, reencuadrar } from './js/camara.js';
@@ -14,13 +14,14 @@ const NOMBRES = Object.keys(OBJETOS);
 const VISTA_GENERAL = { azimut: 38, polar: 62 };
 
 const canvas = document.getElementById('escena');
-const { scene, camera, renderer, composer } = crearEscena(canvas);
+const { scene, camera, renderer, composer, bloom } = crearEscena(canvas);
 const luces = crearLuces(scene);
 const controls = crearControles(camera, canvas);
 const interfaz = crearInterfaz();
 
 const estado = {
   modelo: null,
+  listo: false,
   grupos: {},
   resaltes: {},
   animaciones: {},
@@ -171,19 +172,32 @@ cargarModelo(scene, RUTA_MODELO, interfaz.progreso)
 
     const general = destinoGeneral();
     colocar(camera, controls, { ...general, azimut: 75, polar: 30, radio: general.radio * 1.35 });
-    await Promise.race([renderer.compileAsync(scene, camera), new Promise((listo) => setTimeout(listo, 1500))]);
+    await precompilar(scene, camera, renderer, composer);
+    estado.listo = true;
+    dibujar();
     interfaz.terminarCarga();
-    irA(camera, controls, general, 2.8);
+    irA(camera, controls, general, 2);
   })
   .catch((error) => {
     console.error('Error al cargar el modelo:', error);
     interfaz.errorCarga();
   });
 
-function animate() {
-  requestAnimationFrame(animate);
+const medirCalidad = crearCalidad(bloom, redimensionar);
+let cuadro = 0;
+
+function dibujar() {
+  cuadro += 1;
+  luces.actualizarSombras(cuadro);
   controls.update();
   composer.render();
 }
 
-animate();
+function animate(tiempo) {
+  requestAnimationFrame(animate);
+  if (!estado.listo) return;
+  medirCalidad(tiempo);
+  dibujar();
+}
+
+requestAnimationFrame(animate);
