@@ -171,7 +171,7 @@ cargarModelo(scene, RUTA_MODELO, interfaz.progreso)
 
     const general = destinoGeneral();
     colocar(camera, controls, { ...general, azimut: 75, polar: 30, radio: general.radio * 1.35 });
-    await renderer.compileAsync(scene, camera);
+    await Promise.race([renderer.compileAsync(scene, camera), new Promise((listo) => setTimeout(listo, 1500))]);
     interfaz.terminarCarga();
     irA(camera, controls, general, 2.8);
   })
