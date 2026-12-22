@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Tomás Falco - Final - Diseño y Programación Web II - DMT4AV</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800&family=Poppins:wght@400;500;600&display=swap">
+    <link rel="preload" href="assets/sneaker_room.glb" as="fetch" crossorigin>
+    <link rel="stylesheet" href="estilos.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./libs/three.module.js",
+          "three/addons/": "./libs/addons/",
+          "gsap": "./libs/gsap/index.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+
+    <canvas id="escena" aria-label="Habitación 3D de un sneakerhead. Arrastrá para mirar alrededor y tocá la zapatilla del podio, la caja, el cartel o la pared de colección."></canvas>
+
+    <div class="interfaz">
+
+      <header class="cabecera">
+        <p class="marca">Sneaker<span>Room</span></p>
+        <nav class="acciones" aria-label="Acciones">
+          <button class="boton" type="button" data-accion="inicio">Vista general</button>
+          <button class="boton boton-acento" type="button" data-bs-toggle="modal" data-bs-target="#modalEstilo">Estilo</button>
+        </nav>
+      </header>
+
+      <section class="presentacion">
+        <p class="sobretitulo">Drop 26 · Cuarto sneakerhead</p>
+        <h1>Sneaker<br>Room</h1>
+        <p class="descripcion">Una habitación hecha para coleccionar: girala, mirá cada rincón y tocá los objetos para descubrir qué esconde cada uno.</p>
+        <div class="chips" role="group" aria-label="Objetos interactivos">
+          <button class="chip" type="button" data-objeto="Zapatilla"><span>01</span> Zapatilla</button>
+          <button class="chip" type="button" data-objeto="Caja"><span>02</span> Caja</button>
+          <button class="chip" type="button" data-objeto="Cartel"><span>03</span> Cartel</button>
+          <button class="chip" type="button" data-objeto="Estante"><span>04</span> Colección</button>
+        </div>
+      </section>
+
+      <div class="etiqueta" id="etiqueta" aria-hidden="true">
+        <strong id="etiqueta-titulo"></strong>
+        <span id="etiqueta-pista"></span>
+      </div>
+
+      <p class="aviso" id="aviso" role="status"></p>
+
+    </div>
+
+    <div class="cargador" id="cargador">
+      <p class="cargador-marca">Sneaker Room</p>
+      <p class="cargador-porcentaje" id="cargador-porcentaje">0%</p>
+      <div class="cargador-pista"><div class="cargador-barra" id="cargador-barra"></div></div>
+    </div>
+
+    <footer class="pie">
+      <p>Falco, Tomás · Diseño Multimedial · Diseño y Programación Web II · Comisión DMT4AV · Turno Tarde · Docente: Verónica Vanesa Donnadio · 2026 · Final</p>
+    </footer>
+
+    <div class="modal fade" id="modalZapatilla" tabindex="-1" aria-labelledby="tituloZapatilla" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <p class="modal-sobretitulo">Pieza del podio · adidas</p>
+              <h2 class="modal-title" id="tituloZapatilla">Yeezy Boost 350 V2</h2>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <p class="modal-texto">La pieza que ordena toda la habitación. Una silueta baja de punto tejido, con la franja lateral que la volvió reconocible en cualquier vereda.</p>
+            <dl class="ficha">
+              <div><dt>Marca</dt><dd>adidas · línea Yeezy</dd></div>
+              <div><dt>Lanzamiento</dt><dd>2016</dd></div>
+              <div><dt>Capellada</dt><dd>Primeknit</dd></div>
+              <div><dt>Mediasuela</dt><dd>Boost</dd></div>
+              <div><dt>Color</dt><dd>Gris con franja lateral naranja</dd></div>
+            </dl>
+            <p class="modal-nota">Modelo 3D de Sketchfab, los créditos están en Estilo.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="boton" data-bs-dismiss="modal">Volver a la habitación</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="modalCartel" tabindex="-1" aria-labelledby="tituloCartel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <p class="modal-sobretitulo">Cartel de neón</p>
+              <h2 class="modal-title" id="tituloCartel">Calendario de drops</h2>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <p class="modal-texto">Cuando el neón parpadea, hay lanzamiento. Estas son las próximas salidas de la temporada.</p>
+            <ol class="calendario">
+              <li><span>01</span><div><strong>Air Jordan 1</strong><em>Viernes · 18:00 hs</em></div></li>
+              <li><span>02</span><div><strong>Air More Uptempo</strong><em>Sábado · 12:00 hs</em></div></li>
+              <li><span>03</span><div><strong>Air Max 90</strong><em>Domingo · 20:00 hs</em></div></li>
+            </ol>
+            <p class="modal-nota">Fechas ficticias del concepto.</p>
+          </div>
+          <div class="modal-footer">
+            <a class="boton boton-acento" href="https://www.nike.com.ar/" target="_blank" rel="noopener">Ver tienda oficial</a>
+            <button type="button" class="boton" data-bs-dismiss="modal">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="modalEstante" tabindex="-1" aria-labelledby="tituloEstante" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <p class="modal-sobretitulo">Pared de colección</p>
+              <h2 class="modal-title" id="tituloEstante">La colección</h2>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <p class="modal-texto">Seis estantes con luz cálida y los modelos que no pueden faltar en un cuarto sneakerhead.</p>
+            <ol class="calendario">
+              <li><span>85</span><div><strong>Air Jordan 1</strong><em>Nike · 1985 · en su caja</em></div></li>
+              <li><span>90</span><div><strong>Air Max 90</strong><em>Nike · 1990</em></div></li>
+              <li><span>96</span><div><strong>Air More Uptempo</strong><em>Nike · 1996</em></div></li>
+              <li><span>16</span><div><strong>Yeezy Boost 350 V2</strong><em>adidas · 2016</em></div></li>
+              <li><span>19</span><div><strong>Air Max 720</strong><em>Nike · 2019</em></div></li>
+            </ol>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="boton" data-bs-dismiss="modal">Volver a la habitación</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="modalEstilo" tabindex="-1" aria-labelledby="tituloEstilo" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <p class="modal-sobretitulo">Referencia visual</p>
+              <h2 class="modal-title" id="tituloEstilo">Estilo del proyecto</h2>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <p class="modal-texto">El cuarto de un sneakerhead: una habitación oscura y cálida donde la zapatilla es la única fuente de color, iluminada como en una vidriera. Mezcla la cultura del drop con el neón de los carteles urbanos.</p>
+
+            <div class="moodboard">
+              <div class="mood mood-carbon"><span>Carbón</span><code>#202026</code></div>
+              <div class="mood mood-naranja"><span>Naranja drop</span><code>#E2582E</code></div>
+              <div class="mood mood-crema"><span>Crema</span><code>#EFE8DA</code></div>
+              <div class="mood mood-neon"><span>Neón</span><code>#FF5A2C</code></div>
+            </div>
+
+            <div class="tipografias">
+              <div>
+                <p class="muestra-titulo">DROP 26</p>
+                <p class="muestra-nota">Barlow Condensed ExtraBold · títulos</p>
+              </div>
+              <div>
+                <p class="muestra-texto">Sneakers, cultura y colección.</p>
+                <p class="muestra-nota">Poppins · textos</p>
+              </div>
+            </div>
+
+            <ul class="referencias">
+              <li><strong>Sneaker room</strong>Pared de listones, estantes con luz, podio y caja como en los cuartos de coleccionistas.</li>
+              <li><strong>Neón urbano</strong>Carteles luminosos que parpadean sobre muros oscuros.</li>
+              <li><strong>Blender</strong>La habitación está modelada en Blender, con la sombra de los rincones horneada en el piso y las paredes.</li>
+            </ul>
+
+            <p class="modal-sobretitulo creditos-titulo">Modelos 3D de Sketchfab</p>
+            <ul class="creditos">
+              <li><a href="https://sketchfab.com/3d-models/adidas-yeezy-boost-350-v2-7e6310f009a64b229616af6b867fe900" target="_blank" rel="noopener">Adidas Yeezy Boost 350 V2</a> · Nyilonelycompany · CC BY 4.0</li>
+              <li><a href="https://sketchfab.com/3d-models/nike-air-jordan-1-fbe52211197c4b449f29de5aa4eb0611" target="_blank" rel="noopener">Nike Air Jordan 1</a> · DeezVertz · CC BY 4.0</li>
+              <li><a href="https://sketchfab.com/3d-models/nike-air-uptempo-sneaker3d-scanned-low-poly-b147852f4b3f481aac7a4686b08cf43c" target="_blank" rel="noopener">Nike Air Uptempo</a> · WheelchairDrift · CC BY 4.0</li>
+              <li><a href="https://sketchfab.com/3d-models/nike-air-max-90-f1d3988d09dc47e88cb3e08c104c5461" target="_blank" rel="noopener">Nike Air Max 90</a> · StudioAira! · CC BY-NC 4.0</li>
+              <li><a href="https://sketchfab.com/3d-models/nike-air-720-795f46a590874c008e14e171422bfe07" target="_blank" rel="noopener">Nike Air 720</a> · freemen · CC BY 4.0</li>
+            </ul>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="boton" data-bs-dismiss="modal">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
