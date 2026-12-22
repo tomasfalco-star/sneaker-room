@@ -16,12 +16,14 @@ export function crearLuces(scene) {
   principal.shadow.bias = -0.0003;
   principal.shadow.normalBias = 0.03;
   principal.shadow.radius = 4;
+  principal.shadow.autoUpdate = false;
 
   const foco = new THREE.SpotLight('#fff4e8', 16, 9, THREE.MathUtils.degToRad(24), 0.55, 2);
   foco.castShadow = true;
   foco.shadow.mapSize.set(1024, 1024);
   foco.shadow.bias = -0.0002;
   foco.shadow.normalBias = 0.02;
+  foco.shadow.autoUpdate = false;
 
   const neon = new THREE.PointLight('#ff5a2c', 14, 6, 2);
   neon.position.set(0, 3, 0);
@@ -30,5 +32,10 @@ export function crearLuces(scene) {
 
   scene.add(hemisferica, principal, principal.target, foco, foco.target, neon, estante);
 
-  return { hemisferica, principal, foco, neon, estante };
+  function actualizarSombras(cuadro) {
+    principal.shadow.needsUpdate = cuadro % 2 === 0;
+    foco.shadow.needsUpdate = cuadro % 2 === 1;
+  }
+
+  return { hemisferica, principal, foco, neon, estante, actualizarSombras };
 }

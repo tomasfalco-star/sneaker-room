@@ -6,6 +6,7 @@ export function crearInteraccion({ canvas, camera, raiz, nombres, alPasar, alToc
   const raycaster = new THREE.Raycaster();
   const puntero = new THREE.Vector2();
   const inicio = { x: 0, y: 0, activo: false };
+  let pendiente = null;
 
   function nombreDe(objeto) {
     let actual = objeto;
@@ -23,6 +24,12 @@ export function crearInteraccion({ canvas, camera, raiz, nombres, alPasar, alToc
     raycaster.setFromCamera(puntero, camera);
     const impactos = raycaster.intersectObject(raiz(), true);
     return impactos.length ? nombreDe(impactos[0].object) : null;
+  }
+
+  function procesar() {
+    const evento = pendiente;
+    pendiente = null;
+    if (evento && habilitado()) alPasar(buscar(evento), evento);
   }
 
   canvas.addEventListener('pointerdown', (evento) => {
@@ -44,13 +51,16 @@ export function crearInteraccion({ canvas, camera, raiz, nombres, alPasar, alToc
 
   canvas.addEventListener('pointermove', (evento) => {
     if (evento.pointerType !== 'mouse' || evento.buttons > 0 || !habilitado()) {
+      pendiente = null;
       alPasar(null, evento);
       return;
     }
-    alPasar(buscar(evento), evento);
+    if (!pendiente) requestAnimationFrame(procesar);
+    pendiente = evento;
   });
 
   canvas.addEventListener('pointerleave', (evento) => {
+    pendiente = null;
     alPasar(null, evento);
   });
 }

@@ -10,9 +10,9 @@ let movimiento = null;
 export function crearControles(camera, canvas) {
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.07;
+  controls.dampingFactor = 0.1;
   controls.enablePan = false;
-  controls.rotateSpeed = 0.6;
+  controls.rotateSpeed = 0.8;
   controls.zoomSpeed = 0.7;
   controls.minAzimuthAngle = LIMITES.azimutMin * GRADOS;
   controls.maxAzimuthAngle = LIMITES.azimutMax * GRADOS;
